@@ -23,7 +23,7 @@ logo.onerror = logoError;
 const circle = new window.ProgressBar.Circle(container, {
   color: '#fff',
   strokeWidth: 3,
-  duration: 100,
+  duration: 300,
   svgStyle: {
     position: 'absolute',
     height: '50%',
