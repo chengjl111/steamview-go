@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"unicode/utf16"
 )
 
 const magicV2A uint32 = 0x0756442a
@@ -200,6 +201,21 @@ func readCString(r *bytes.Reader) (string, error) {
 	}
 }
 
+func readWString(r *bytes.Reader) (string, error) {
+	var codeUnits []uint16
+	for {
+		var b uint16
+		if err := binary.Read(r, binary.LittleEndian, &b); err != nil {
+			return "", err
+		}
+		if b == 0 {
+			break
+		}
+		codeUnits = append(codeUnits, b)
+	}
+	return string(utf16.Decode(codeUnits)), nil
+}
+
 func readKeyName(r *bytes.Reader, stringTable []string) (string, error) {
 	idx, err := readUint32Val(r)
 	if err != nil {
@@ -250,7 +266,7 @@ func readNode(r *bytes.Reader, stringTable []string) (*Node, error) {
 	case typeUint64:
 		curNode.Value, err = readUint64(r)
 	case typeWstring:
-		curNode.Value, err = readUint32(r)
+		curNode.Value, err = readWString(r)
 	default:
 		return nil, fmt.Errorf("unknown node type: %d", nodeType)
 	}
