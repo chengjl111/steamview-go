@@ -21,12 +21,12 @@ type Message struct {
 var (
 	receivers    map[uint]chan Message
 	forceRefresh = false
-	panicFlag    = false
+	shutdown     = make(chan struct{})
+	shutdownOnce sync.Once
 	counter      uint
 	lock         sync.Mutex
 	appID        uint32
 	blocker      chan int
-	ticker       *time.Ticker
 	oldReading   = true
 )
 
@@ -101,39 +101,37 @@ func genMessage() Message {
 }
 
 func Panic() {
-	panicFlag = true
-	blocker <- 1
+	// Shutdown may be requested before Serve starts or after it exits.
+	shutdownOnce.Do(func() { close(shutdown) })
 }
 
 func Serve() {
 	receivers = map[uint]chan Message{}
 
 	blocker = make(chan int)
-	ticker = time.NewTicker(time.Second / 3)
+	ticker := time.NewTicker(time.Second / 3)
+	defer ticker.Stop()
 
 	for {
 		select {
+		case <-shutdown:
+			sendAll(Message{
+				Hero:   defaultHero,
+				Align:  defaultAlign,
+				Logo:   errorLogo,
+				Width:  "50",
+				Height: "50",
+				Name:   "Error",
+			})
+			return
 		case <-ticker.C:
 		case <-blocker:
 		}
-		if trySend() {
-			return
-		}
+		trySend()
 	}
 }
 
-func trySend() bool {
-	if panicFlag {
-		sendAll(Message{
-			Hero:   defaultHero,
-			Align:  defaultAlign,
-			Logo:   errorLogo,
-			Width:  "50",
-			Height: "50",
-			Name:   "Error",
-		})
-		return true
-	}
+func trySend() {
 	newAppID := steam.GetAppId()
 	if appID != newAppID || forceRefresh || oldReading {
 		appID = newAppID
@@ -141,5 +139,4 @@ func trySend() bool {
 		forceRefresh = false
 		oldReading = appinfo.Reading
 	}
-	return false
 }
