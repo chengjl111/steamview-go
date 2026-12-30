@@ -31,5 +31,5 @@ fc29682f0932875f36e9167d26dcc0cf  images/default.png
 a4547b105c04691fadf48884052140fa  javascripts/progressbar.min.js
 17f2f73a2a1b599027aa4913e662ca66  javascripts/progressbar.min.js.map
 8afd2a17cb9447bb8adc8d6fe42ab0e8  md5sums_linux.go
-b78ce9cce035ba88abc9f0cfe624f657  md5sums_windows.go
+ac64a45233d73a7db97a2cd505f9b591  md5sums_windows.go
 6bcc2c3bf33bb08175d46800ad2109b5  stylesheets/style.css
